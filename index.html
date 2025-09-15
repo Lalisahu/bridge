@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ultra Advanced Bridge Animation</title>
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(to top, #2c3e50, #3498db);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .bridge-container {
+      position: relative;
+      width: 800px;
+      height: 400px;
+    }
+
+    /* River */
+    .river {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 180px;
+      background: linear-gradient(#2980b9, #1f4788);
+      overflow: hidden;
+    }
+
+    /* Bridge */
+    .bridge {
+      position: absolute;
+      bottom: 180px;
+      width: 100%;
+      height: 25px;
+      background: #555;
+      display: flex;
+      z-index: 3;
+    }
+
+    .left,
+    .right {
+      width: 50%;
+      height: 100%;
+      background: #444;
+      transform-origin: center bottom;
+      transition: transform 2s ease-in-out;
+    }
+
+    .center-line {
+      position: absolute;
+      bottom: 180px;
+      left: 50%;
+      width: 4px;
+      height: 25px;
+      background: yellow;
+      transform: translateX(-50%);
+      z-index: 4;
+    }
+
+    button {
+      position: absolute;
+      top: -70px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 25px;
+      border: none;
+      border-radius: 10px;
+      background: #e67e22;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      z-index: 5;
+    }
+
+    button:hover {
+      background: #d35400;
+    }
+
+    /* Boat */
+    .boat {
+      position: absolute;
+      bottom: 60px;
+      left: -150px;
+      width: 120px;
+      height: 45px;
+      background: #8e44ad;
+      border-radius: 0 60px 20px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-family: sans-serif;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+      z-index: 1;
+    }
+
+    .boat::before {
+      content: "";
+      position: absolute;
+      top: -35px;
+      left: 50px;
+      width: 6px;
+      height: 35px;
+      background: white;
+    }
+
+    .boat::after {
+      content: "";
+      position: absolute;
+      top: -35px;
+      left: 56px;
+      width: 35px;
+      height: 25px;
+      background: red;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+
+    .boat.move {
+      animation: sail 10s linear forwards;
+    }
+
+    @keyframes sail {
+      0%   { left: -160px; }
+      100% { left: 850px; }
+    }
+
+    /* Cars */
+    .road {
+      position: absolute;
+      bottom: 205px;
+      width: 100%;
+      height: 80px;
+      background: #333;
+      z-index: 1;
+    }
+
+    .car {
+      position: absolute;
+      bottom: 220px;
+      width: 60px;
+      height: 35px;
+      background: red;
+      border-radius: 8px;
+      z-index: 2;
+    }
+
+    .car::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 5px;
+      width: 50px;
+      height: 8px;
+      background: black;
+      border-radius: 4px;
+    }
+
+    .car.left {
+      left: 280px;
+      background: #27ae60;
+    }
+
+    .car.right {
+      right: 280px;
+      background: #e74c3c;
+    }
+
+    /* Traffic Lights */
+    .signal {
+      position: absolute;
+      bottom: 290px;
+      width: 20px;
+      height: 60px;
+      background: #222;
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+      padding: 5px;
+    }
+
+    .light {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: gray;
+    }
+
+    .signal-left {
+      left: 250px;
+    }
+
+    .signal-right {
+      right: 250px;
+    }
+
+    .red {
+      background: red;
+    }
+
+    .green {
+      background: green;
+    }
+  </style>
+</head>
+<body>
+  <div class="bridge-container">
+    <button onclick="toggleBridge()">Open/Close Bridge</button>
+
+    <!-- Road and cars -->
+    <div class="road"></div>
+    <div class="car left"></div>
+    <div class="car right"></div>
+
+    <!-- Traffic signals -->
+    <div class="signal signal-left">
+      <div class="light red"></div>
+      <div class="light green"></div>
+    </div>
+    <div class="signal signal-right">
+      <div class="light red"></div>
+      <div class="light green"></div>
+    </div>
+
+    <!-- Bridge -->
+    <div class="bridge">
+      <div class="left"></div>
+      <div class="right"></div>
+    </div>
+    <div class="center-line"></div>
+
+    <!-- River + Boat -->
+    <div class="river">
+      <div class="boat">🚤</div>
+    </div>
+  </div>
+
+  <script>
+    let isOpen = false;
+    const left = document.querySelector('.left');
+    const right = document.querySelector('.right');
+    const boat = document.querySelector('.boat');
+    const cars = document.querySelectorAll('.car');
+    const signals = document.querySelectorAll('.signal');
+
+    function setSignal(stop) {
+      signals.forEach(signal => {
+        const lights = signal.querySelectorAll('.light');
+        if (stop) {
+          lights[0].classList.add('red');
+          lights[1].classList.remove('green');
+        } else {
+          lights[0].classList.remove('red');
+          lights[1].classList.add('green');
+        }
+      });
+    }
+
+    function toggleBridge() {
+      if (!isOpen) {
+        // Stop cars with red signal
+        setSignal(true);
+
+        // Open bridge
+        left.style.transform = 'rotate(-60deg)';
+        right.style.transform = 'rotate(60deg)';
+
+        // Boat starts after bridge open
+        setTimeout(() => {
+          boat.classList.add('move');
+        }, 2000);
+
+        // Reset boat
+        setTimeout(() => {
+          boat.classList.remove('move');
+          boat.style.left = "-150px";
+        }, 12000);
+
+      } else {
+        // Close bridge
+        left.style.transform = 'rotate(0deg)';
+        right.style.transform = 'rotate(0deg)';
+
+        // Let cars move with green signal
+        setSignal(false);
+      }
+      isOpen = !isOpen;
+    }
+
+    // Start with green signal (cars can go if bridge is closed)
+    setSignal(false);
+  </script>
+</body>
+</html>
